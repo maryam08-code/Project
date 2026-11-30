@@ -48,16 +48,21 @@ async function backendReady() {
     const response = await fetch("http://127.0.0.1:8000/api/health", {
       signal: AbortSignal.timeout(1000)
     });
-    return response.ok;
+    return response.ok && (await response.json()).database === "connected";
   } catch {
     return false;
   }
 }
 
 async function frontendReady() {
-  // Next.js dapat membutuhkan waktu cukup lama untuk kompilasi halaman pertama.
-  // Port yang sudah listening cukup untuk mencegah instance dev duplikat.
-  return canConnect(3000);
+  try {
+    const response = await fetch("http://127.0.0.1:3001/api/health", {
+      signal: AbortSignal.timeout(15000), cache: "no-store"
+    });
+    return response.ok && (await response.json()).database === "connected";
+  } catch {
+    return false;
+  }
 }
 
 async function waitUntil(check, label, timeoutMs) {
@@ -95,6 +100,7 @@ async function main() {
   }
 
   if (await canConnect(8000)) {
+    await waitUntil(backendReady, "Backend dan database", 60000);
     console.log("[E-Office] Backend sudah aktif di http://127.0.0.1:8000.");
   } else {
     runNpm(["run", "dev"], backendDir, "backend");
@@ -102,12 +108,13 @@ async function main() {
     console.log("[E-Office] Backend siap di http://127.0.0.1:8000.");
   }
 
-  if (await frontendReady()) {
-    console.log("[E-Office] Frontend sudah aktif di http://localhost:3000.");
+  if (await canConnect(3001)) {
+    await waitUntil(frontendReady, "Koneksi frontend ke backend", 120000);
+    console.log("[E-Office] Frontend sudah aktif di http://localhost:3001.");
   } else {
     runNpm(["run", "dev"], frontendDir, "frontend");
-    await waitUntil(frontendReady, "Frontend", 60000);
-    console.log("[E-Office] Frontend siap di http://localhost:3000.");
+    await waitUntil(frontendReady, "Koneksi frontend ke backend", 120000);
+    console.log("[E-Office] Frontend siap di http://localhost:3001.");
   }
 
   console.log("\n[E-Office] Semua layanan siap. Tekan Ctrl+C untuk menghentikannya.");

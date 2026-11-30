@@ -764,7 +764,6 @@ export default function Home({ initialRole = "User", startLoggedIn = false }) {
   const [localDataReady, setLocalDataReady] = useState(false);
   const [databaseReady, setDatabaseReady] = useState(false);
   const [databaseError, setDatabaseError] = useState("");
-  const [importingLegacy, setImportingLegacy] = useState(false);
   const databaseEpoch = useRef(0);
   const databaseWrites = useRef(0);
   const sessionIdentity = useRef(null);
@@ -834,35 +833,6 @@ export default function Home({ initialRole = "User", startLoggedIn = false }) {
       setDatabaseError(`Surat belum berhasil disimpan: ${error.message}`);
       throw error;
     } finally { databaseWrites.current--; databaseEpoch.current++; }
-  }
-
-  const legacyRequests = !isDummyToken() && sessionUser?.id && ["User", "Pegawai"].includes(role)
-    ? readLocalJson(LOCAL_AJUAN_KEY, []).filter(item => item.ownerId === sessionUser.id && !ajuanRequests.some(saved => saved.legacyReference === item.nomor)) : [];
-  const legacyOutgoing = !isDummyToken() && role === "Operator"
-    ? readLocalJson(LOCAL_OUTGOING_KEY, []).filter(item => !initialOutgoingLetters.some(sample => sample.nomor === item.nomor) && !outgoingLetters.some(saved => saved.legacyReference === item.nomor)) : [];
-  const legacyCount = legacyRequests.length + legacyOutgoing.length;
-  async function importLegacyRecords() {
-    if (importingLegacy) return;
-    setImportingLegacy(true);
-    try {
-      for (const [entity, route, items] of [["letter_requests", "letter-requests", legacyRequests], ["outgoing_letters", "outgoing-letters", legacyOutgoing]]) {
-        for (const old of items) {
-          const [hydrated] = entity === "letter_requests" ? await hydrateAjuanAttachmentPayloads([old]) : await hydrateOutgoingAttachmentPayloads([old]);
-          const documents = [...(hydrated.lampiran || []), ...(hydrated.lampiranApproval || []), ...(hydrated.lampiranFinal || []), hydrated.dokumenApprovalPimpinan, hydrated.suratFinalOperator, hydrated.dokumenPendukungRevisi].filter(item => item?.[3]);
-          const uniqueDocuments = documents.filter((item,index) => documents.findIndex(candidate => candidate[3] === item[3]) === index);
-          const saved = await saveDatabaseRecord(route, entity, {
-            jenis: hydrated.jenis, judul: hydrated.judul || hydrated.perihal, perihal: hydrated.perihal || hydrated.judul,
-            tujuan: hydrated.tujuan, keterangan: hydrated.keterangan || "", ringkasan: hydrated.ringkasan || "",
-            penerima: hydrated.penerima || "", tembusan: hydrated.tembusan || [],
-            clientReference: `legacy:${old.nomor}`, legacyReference: old.nomor, legacyStatus: old.status,
-            status: "Draft", lampiran: uniqueDocuments
-          });
-          if (entity === "letter_requests") setAjuanRequests(current => [saved, ...current.filter(item => item.id !== saved.id)]);
-          else setOutgoingLetters(current => [saved, ...current.filter(item => item.id !== saved.id)]);
-        }
-      }
-    } catch (error) { setDatabaseError(`Impor belum selesai: ${error.message}. Data browser lama tetap tersimpan.`); }
-    finally { setImportingLegacy(false); }
   }
 
   const [userParams, setUserParams] = useState({ page: 1, search: "", role: "", status: "" });
@@ -1557,7 +1527,6 @@ export default function Home({ initialRole = "User", startLoggedIn = false }) {
           </div>
         </header>
         <section className="content">
-          {databaseReady && legacyCount > 0 && <div className="revisionNotice" role="status"><span>{legacyCount} data surat lama tersedia di browser ini. Impor akan menyimpannya sebagai Draft di database untuk diperiksa dan diajukan kembali. Dokumen yang masih tersedia ikut disimpan; data browser lama tetap tersimpan.</span><button type="button" className="softBtn" disabled={importingLegacy} onClick={importLegacyRecords}>{importingLegacy ? "Mengimpor..." : "Impor sebagai Draft"}</button></div>}
           {databaseError && <p className="fieldError" role="alert">{databaseError} <button type="button" onClick={() => loadDatabaseRecords().catch(error => setDatabaseError(error.message))}>Muat ulang</button></p>}
           {!isDummyToken() && !databaseReady && !databaseError && <p role="status">Memuat data persuratan dari database...</p>}
           {role === 'Operator' && finalSyncError && <p className="fieldError" role="alert">{finalSyncError}</p>}

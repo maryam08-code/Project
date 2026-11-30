@@ -32,7 +32,7 @@ export async function requestLogin(baseUrl, username, password, {
   }
   const payload = await response.json().catch(() => ({}));
   if ([502, 503, 504].includes(response.status)) {
-    throw new Error("Server login sedang tidak tersedia. Silakan klik Login lagi beberapa saat lagi. Pastikan run-all.cmd tetap berjalan.");
+    throw new Error("Server login sedang tidak tersedia. Silakan klik Login lagi beberapa saat lagi, tanpa perlu refresh halaman.");
   }
   if (!response.ok && !payload.message) {
     throw new Error(`Server login mengembalikan respons tidak valid (HTTP ${response.status}). Silakan coba lagi; jika berulang, jalankan kembali run-all.cmd.`);
