@@ -19,3 +19,10 @@ export function letterIdentityKey(record) {
   return [record?.ownerId || record?.pemohon || '', record?.jenis || '', record?.judul || record?.keterangan || '', record?.tujuan || '']
     .map(value => String(value).trim().toLowerCase()).join('|');
 }
+// Legacy records and letters without uploads may omit attachment collections.
+export function attachmentList(value) {
+  return Array.isArray(value)
+    ? value.filter(item => Array.isArray(item) && typeof item[0] === 'string' && item[0].trim())
+    : [];
+}
+

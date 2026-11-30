@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ownedRequests, activitySummary } from "./utils/user-activity.mjs";
-import { compactLetterPayload, letterIdentityKey } from "./utils/letter-persistence.mjs";
+import { compactLetterPayload, letterIdentityKey, attachmentList } from "./utils/letter-persistence.mjs";
 import { userProfile } from "./utils/user-profile.mjs";
 import { requestLogin } from "./utils/login-request.mjs";
 import { NotificationProvider, NotificationBell, NotificationPage } from "./components/notification-center";
@@ -2114,18 +2114,12 @@ function AjuanMasukDetail({ ajuan, detail, onBack, setConfirm, onUpdateAjuan }) 
   const [nomor, jenis, pemohon, unit, tanggal, status] = ajuan;
   const applicantProfile = profileDirectory[pemohon] || {};
   const applicantUnit = applicantProfile.unit || unit || "-";
-  const applicantName = pemohon.toUpperCase();
+  const applicantName = String(pemohon || "-").toUpperCase();
   const needsNumbering = status === "Disetujui" && getAjuanNomorSurat(detail) === "-";
   const hasFinalNumber = getAjuanNomorSurat(detail) !== "-";
-  const requestDetail = detail || {
-    nim: applicantProfile.nim || "202101891",
-    nik: applicantProfile.nik || "3309190107020006",
-    email: applicantProfile.email || `${pemohon.toLowerCase().replace(/\s+/g, ".")}@stt-pu.ac.id`,
-    phone: applicantProfile.phone || "0812-3456-7890",
-    tujuan: `Bagian ${applicantUnit} STT Pekerjaan Umum Jakarta`,
-    judul: jenis,
-    keterangan: `Pemohon mengajukan ${jenis.toLowerCase()} melalui portal user untuk diproses oleh operator sesuai alur administrasi e-office.`,
-    lampiran: [["Dokumen_Pendukung.pdf", "320 KB", `Diunggah ${tanggal}, 16:05 WIB`]]
+  const requestDetail = {
+    ...(detail || {}),
+    lampiran: attachmentList(detail?.lampiran)
   };
   const displayedRequestDetail = {
     ...requestDetail,
@@ -2235,6 +2229,7 @@ function AjuanMasukDetail({ ajuan, detail, onBack, setConfirm, onUpdateAjuan }) 
           <article className="requestCard">
             <h2><LineIcon name="upload" /> Lampiran Dokumen</h2>
             <div className="attachmentList">
+              {requestDetail.lampiran.length === 0 && <p role="status">Tidak ada lampiran dokumen pada pengajuan ini.</p>}
               {requestDetail.lampiran.map((attachment) => {
                 const [name, size, meta] = attachment;
                 return (
@@ -5265,15 +5260,15 @@ function getArchiveRowAttachment(row) {
 }
 
 function getAjuanApprovalAttachments(detail) {
-  const attachments = detail?.lampiranApproval?.length ? detail.lampiranApproval : [];
+  const attachments = attachmentList(detail?.lampiranApproval);
   if (attachments.length > 0) return attachments;
-  return detail?.dokumenApprovalPimpinan ? [detail.dokumenApprovalPimpinan] : [];
+  return attachmentList([detail?.dokumenApprovalPimpinan]);
 }
 
 function getAjuanFinalAttachments(detail) {
-  const attachments = detail?.lampiranFinal?.length ? detail.lampiranFinal : [];
+  const attachments = attachmentList(detail?.lampiranFinal);
   if (attachments.length > 0) return attachments;
-  return detail?.suratFinalOperator ? [detail.suratFinalOperator] : [];
+  return attachmentList([detail?.suratFinalOperator]);
 }
 
 function getAjuanArchiveDate(item) {
