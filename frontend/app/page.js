@@ -479,8 +479,8 @@ const roleConfig = {
   },
   Operator: {
     name: "Rina Operator",
-    nav: ["Dashboard", "Ajuan Masuk", "Surat Masuk", "Surat Keluar", "Arsip", "Laporan"],
-    stats: [["Ajuan Masuk", "27"], ["Surat Masuk", "124"], ["Surat Keluar", "76"], ["Perlu Verifikasi", "11"]]
+    nav: ["Dashboard", "Pengajuan Masuk", "Surat Masuk", "Surat Keluar", "Arsip", "Laporan"],
+    stats: [["Pengajuan Masuk", "27"], ["Surat Masuk", "124"], ["Surat Keluar", "76"], ["Perlu Verifikasi", "11"]]
   },
   Pimpinan: {
     name: "Dewi Pimpinan",
@@ -601,7 +601,7 @@ const demoNotifications = [
 
 const tableHeads = {
   "Ajuan Surat": ["Nomor Ajuan", "Jenis", "Perihal", "Pengaju", "Status"],
-  "Ajuan Masuk": ["Nomor Ajuan", "Jenis", "Perihal", "Pengaju", "Status"],
+  "Pengajuan Masuk": ["Nomor Ajuan", "Jenis", "Perihal", "Pengaju", "Status"],
   "Surat Masuk": ["Agenda", "Nomor Surat", "Pengirim", "Perihal", "Status"],
   "Surat Keluar": ["Nomor Surat", "Jenis", "Tujuan", "Perihal", "Status"],
   Disposisi: ["Kode Disposisi", "Nomor Surat", "Tujuan", "Instruksi", "Status"],
@@ -1536,7 +1536,7 @@ export default function Home({ initialRole = "User", startLoggedIn = false }) {
           {currentView === "Laporan" && <Reports setConfirm={setConfirm} />}
           {currentView === "Approval" && <Approval setConfirm={setConfirm} ajuanRequests={ajuanRequests} outgoingLetters={outgoingLetters} onUpdateAjuan={updateAjuanRequest} onUpdateOutgoing={updateOutgoingLetter} />}
           {currentView === "Ajuan Surat" && <AjuanSuratHome key={sessionUser?.id} setConfirm={setConfirm} onCreateAjuan={createAjuanRequest} currentUserName={config.name} currentUserProfile={currentProfile} ajuanRequests={userRequests} />}
-          {currentView === "Ajuan Masuk" && <OperatorAjuanMasuk setConfirm={setConfirm} ajuanRequests={ajuanRequests} onUpdateAjuan={updateAjuanRequest} />}
+          {currentView === "Pengajuan Masuk" && <OperatorAjuanMasuk setConfirm={setConfirm} ajuanRequests={ajuanRequests} onUpdateAjuan={updateAjuanRequest} />}
           {currentView === "Surat Masuk" && <IncomingLetterForm role={role} setConfirm={setConfirm} onLocalDispositionCreated={(disposition) => {
             publishLocalNotification(["User"], {
               type: "disposition_created",
@@ -1689,7 +1689,7 @@ function buildOperatorNotices(ajuanRequests = [], outgoingLetters = []) {
       body: `${item.nomor} - ${item.judul || item.jenis || "Ajuan surat"}`,
       time: "Baru diperbarui",
       tone: "orange",
-      target: "Ajuan Masuk"
+      target: "Pengajuan Masuk"
     }));
   const numberingAjuan = ajuanRequests
     .filter((item) => getAjuanWorkflowStatus(item) === "Disetujui")
@@ -1700,7 +1700,7 @@ function buildOperatorNotices(ajuanRequests = [], outgoingLetters = []) {
       body: `${item.nomor} - ${item.judul || item.jenis || "Ajuan surat"}`,
       time: "Perlu proses",
       tone: "green",
-      target: "Ajuan Masuk"
+      target: "Pengajuan Masuk"
     }));
   const unforwardedIncoming = incomingRows.filter((item) => {
     const status = String(item.status || "").toLowerCase();
@@ -1733,10 +1733,10 @@ function buildOperatorNotices(ajuanRequests = [], outgoingLetters = []) {
 
 function OperatorDashboard({ setView, ajuanRequests = [], outgoingLetters = [] }) {
   const cards = [
-    ["Ajuan Masuk", "27", "Monitoring ajuan", "inbox", "blue", "Ajuan Masuk"],
+    ["Pengajuan Masuk", "27", "Monitoring ajuan", "inbox", "blue", "Pengajuan Masuk"],
     ["Surat Masuk", "124", "Registrasi surat", "mail", "purple", "Surat Masuk"],
     ["Surat Keluar", "76", "9 menunggu approval", "send", "green", "Surat Keluar"],
-    ["Perlu Penomoran", "11", "Menunggu nomor surat", "clock", "orange", "Ajuan Masuk"]
+    ["Perlu Penomoran", "11", "Menunggu nomor surat", "clock", "orange", "Pengajuan Masuk"]
   ];
   const verificationRows = [
     ["AJ/2025/05/00131", "Surat Izin Penelitian", "Nadia Putri", "Menunggu keputusan pimpinan", "Menunggu Approval"],
@@ -1769,7 +1769,7 @@ function OperatorDashboard({ setView, ajuanRequests = [], outgoingLetters = [] }
 
       <section className="dashboardGrid">
         <article className="dashPanel">
-          <PanelHeader title="Monitoring Ajuan Surat" action="Lihat semua" onClick={() => setView("Ajuan Masuk")} />
+          <PanelHeader title="Monitoring Ajuan Surat" action="Lihat semua" onClick={() => setView("Pengajuan Masuk")} />
           <div className="dashboardTableScroll">
           <table className="dashboardTable operatorWorkTable">
             <thead><tr><th>Jenis</th><th>Pengajuan</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -1786,7 +1786,7 @@ function OperatorDashboard({ setView, ajuanRequests = [], outgoingLetters = [] }
 
         <article className="dashPanel trendPanel">
           <PanelHeader title="Tren Proses Surat (Bulanan)" action="12 Bulan Terakhir" />
-          <div className="chartLegend"><span className="blueDot" />Ajuan Masuk <span className="purpleDot" />Surat Selesai</div>
+          <div className="chartLegend"><span className="blueDot" />Pengajuan Masuk <span className="purpleDot" />Surat Selesai</div>
           <div className="lineChart">
             <svg viewBox="0 0 720 230" role="img" aria-label="Tren proses surat bulanan operator">
               <defs>
@@ -2043,7 +2043,7 @@ function OperatorAjuanMasuk({ setConfirm, ajuanRequests, onUpdateAjuan }) {
     <section className="operatorPage">
       <header className="ajuanHeader ajuanMasukHero">
         <div>
-          <h1>Ajuan Masuk</h1>
+          <h1>Pengajuan Masuk</h1>
           <p>Pantau aktivitas ajuan surat dan input nomor surat setelah pimpinan menyetujui serta mengunggah surat bertanda tangan.</p>
         </div>
       </header>
@@ -2060,7 +2060,7 @@ function OperatorAjuanMasuk({ setConfirm, ajuanRequests, onUpdateAjuan }) {
       <article className="ajuanHistory">
         <div className="ajuanListHeader">
           <div>
-            <h3>{statusFilter ? `Daftar Ajuan Masuk - ${statusFilter}` : "Daftar Ajuan Masuk"}</h3>
+            <h3>{statusFilter ? `Daftar Pengajuan Masuk - ${statusFilter}` : "Daftar Pengajuan Masuk"}</h3>
             <p>Pantau pengajuan berdasarkan status, pemohon, unit, atau jenis surat.</p>
           </div>
           <div className="ajuanListTools">
@@ -6949,7 +6949,7 @@ function navIcon(item) {
     "Tembusan Surat": "mail",
     "Konsep Surat": "doc",
     "Status Ajuan": "clipboard",
-    "Ajuan Masuk": "inbox",
+    "Pengajuan Masuk": "inbox",
     Disposisi: "users",
     "Arsip Digital": "archive",
     Arsip: "archive",
@@ -10050,7 +10050,7 @@ function AdminBackup({ setConfirm }) {
         </div>
         <button className="newAjuanBtn" onClick={confirmBackup} disabled={loading}>
           <span><LineIcon name="upload" /></span>
-          {loading ? "Memproses..." : "Backup Sekarang"}
+          {loading ? "Memproses..." : "Backup Data"}
         </button>
       </header>
 
@@ -10096,7 +10096,7 @@ function AdminBackup({ setConfirm }) {
                 }) + " WIB";
                 return (
                   <tr key={bkp.id}>
-                    <td>{bkp.id.substring(0, 18)}...</td>
+                    <td title={bkp.id}>{bkp.id.substring(0, 18)}...</td>
                     <td>{timeStr}</td>
                     <td>{bkp.created_by_name || "Sistem"}</td>
                     <td>{formatSize(bkp.file_size)}</td>
@@ -10172,7 +10172,7 @@ function resolveNotificationView(sourceType, role) {
   if (sourceType === "incoming_letters" || sourceType === "email_messages") return "Surat Masuk";
   if (sourceType === "dispositions") return role === "User" ? "Disposisi Masuk" : "Disposisi";
   if (sourceType === "letter_requests") {
-    if (role === "Operator") return "Ajuan Masuk";
+    if (role === "Operator") return "Pengajuan Masuk";
     if (role === "Pimpinan") return "Approval";
     return "Ajuan Surat";
   }
