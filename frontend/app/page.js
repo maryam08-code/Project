@@ -474,7 +474,7 @@ function mapApiAuditToRow(log) {
 const roleConfig = {
   User: {
     name: "Budi Santoso",
-    nav: ["Dashboard", "Ajuan Surat", "Disposisi Masuk", "Tembusan Surat"],
+    nav: ["Dashboard", "Pengajuan Surat", "Disposisi Masuk", "Tembusan Surat"],
     stats: [["Total Ajuan", "18"], ["Diproses", "6"], ["Disetujui", "9"], ["Disposisi", "4"]]
   },
   Operator: {
@@ -538,7 +538,7 @@ const profileDirectory = {
 
 
 const rows = {
-  "Ajuan Surat": [
+  "Pengajuan Surat": [
     ["AJ-2026-0007", "Surat Tugas", "Pendampingan audit internal", "Budi Santoso", "Menunggu Approval"],
     ["AJ-2026-0006", "Surat Keterangan", "Keterangan aktif pegawai", "Nadia Putri", "Diproses"],
     ["AJ-2026-0005", "Surat Undangan", "Undangan rapat koordinasi", "Andi Wijaya", "Disetujui"]
@@ -562,12 +562,12 @@ const rows = {
   ],
   Arsip: [
     ["ARS-1124", "Surat Masuk", "Permintaan data layanan", "PDF", "Selesai"],
-    ["ARS-1123", "Ajuan Surat", "Pendampingan audit internal", "PDF", "Disetujui"],
+    ["ARS-1123", "Pengajuan Surat", "Pendampingan audit internal", "PDF", "Disetujui"],
     ["ARS-1122", "Disposisi", "Telaah dan laporkan", "PDF", "Selesai"]
   ],
   "Arsip Digital": [
     ["ARS-1124", "Surat Masuk", "Permintaan data layanan", "PDF", "Selesai"],
-    ["ARS-1123", "Ajuan Surat", "Pendampingan audit internal", "PDF", "Disetujui"],
+    ["ARS-1123", "Pengajuan Surat", "Pendampingan audit internal", "PDF", "Disetujui"],
     ["ARS-1122", "Disposisi", "Telaah dan laporkan", "PDF", "Selesai"]
   ],
   "Konsep Surat": [
@@ -587,20 +587,20 @@ const rows = {
   ],
   "Audit Trail": [
     ["10:42 WIB", "Rina Operator", "Surat Masuk", "Teruskan surat AG-2026-041"],
-    ["10:21 WIB", "Budi Santoso", "Ajuan Surat", "Kirim ajuan AJ-2026-0007"],
+    ["10:21 WIB", "Budi Santoso", "Pengajuan Surat", "Kirim ajuan AJ-2026-0007"],
     ["09:55 WIB", "Admin Sistem", "Users", "Ubah status pengguna"]
   ]
 };
 
 const demoNotifications = [
-  ["Ajuan surat baru masuk", "Operator perlu memeriksa AJ-2026-0007.", true],
+  ["Pengajuan surat baru masuk", "Operator perlu memeriksa AJ-2026-0007.", true],
   ["Surat diteruskan ke pimpinan", "AG-2026-041 menunggu disposisi.", true],
   ["Disposisi baru diterima", "Bagian Umum menerima instruksi segera.", true],
-  ["Ajuan surat disetujui", "AJ-2026-0005 siap dikirim final.", false]
+  ["Pengajuan surat disetujui", "AJ-2026-0005 siap dikirim final.", false]
 ];
 
 const tableHeads = {
-  "Ajuan Surat": ["Nomor Ajuan", "Jenis", "Perihal", "Pengaju", "Status"],
+  "Pengajuan Surat": ["Nomor Ajuan", "Jenis", "Perihal", "Pengaju", "Status"],
   "Pengajuan Masuk": ["Nomor Ajuan", "Jenis", "Perihal", "Pengaju", "Status"],
   "Surat Masuk": ["Agenda", "Nomor Surat", "Pengirim", "Perihal", "Status"],
   "Surat Keluar": ["Nomor Surat", "Jenis", "Tujuan", "Perihal", "Status"],
@@ -1159,7 +1159,7 @@ export default function Home({ initialRole = "User", startLoggedIn = false }) {
     ]);
     publishLocalNotification(["Operator", "Pimpinan"], {
       type: "letter_request_submitted",
-      title: request.revisiDariStatus ? "Revisi ajuan surat dikirim" : "Ajuan surat baru masuk",
+      title: request.revisiDariStatus ? "Revisi pengajuan surat dikirim" : "Pengajuan surat baru masuk",
       message: `${request.pemohon || "Pengguna"} mengajukan ${request.jenis || "surat"} - ${request.nomor}.`,
       source_type: "letter_requests",
       source_id: request.nomor
@@ -1196,7 +1196,7 @@ export default function Home({ initialRole = "User", startLoggedIn = false }) {
     if (["Disetujui", "Ditolak"].includes(updates.status)) {
       publishLocalNotification(["User", "Operator"], {
         type: updates.status === "Disetujui" ? "letter_request_approved" : "letter_request_rejected",
-        title: `Ajuan surat ${updates.status.toLowerCase()}`,
+        title: `Pengajuan surat ${updates.status.toLowerCase()}`,
         message: `${nomor} telah ${updates.status.toLowerCase()} oleh Pimpinan.`,
         source_type: "letter_requests",
         source_id: nomor
@@ -1494,7 +1494,7 @@ export default function Home({ initialRole = "User", startLoggedIn = false }) {
       <section className="workspace">
         <header className="topbar">
           <button className="iconBtn menuBtn" onClick={() => setMenuOpen(!menuOpen)}>Menu</button>
-          {currentView === "Ajuan Surat" && (
+          {currentView === "Pengajuan Surat" && (
             <label className="topSearch">
               <LineIcon name="search" />
               <input placeholder="Cari surat, ajuan, atau disposisi..." />
@@ -1535,7 +1535,7 @@ export default function Home({ initialRole = "User", startLoggedIn = false }) {
           {currentView === "Pengaturan Profil" && <ProfileSettings key={sessionUser?.id} onProfileUpdated={updateSessionProfile} />}
           {currentView === "Laporan" && <Reports setConfirm={setConfirm} />}
           {currentView === "Approval" && <Approval setConfirm={setConfirm} ajuanRequests={ajuanRequests} outgoingLetters={outgoingLetters} onUpdateAjuan={updateAjuanRequest} onUpdateOutgoing={updateOutgoingLetter} />}
-          {currentView === "Ajuan Surat" && <AjuanSuratHome key={sessionUser?.id} setConfirm={setConfirm} onCreateAjuan={createAjuanRequest} currentUserName={config.name} currentUserProfile={currentProfile} ajuanRequests={userRequests} />}
+          {currentView === "Pengajuan Surat" && <AjuanSuratHome key={sessionUser?.id} setConfirm={setConfirm} onCreateAjuan={createAjuanRequest} currentUserName={config.name} currentUserProfile={currentProfile} ajuanRequests={userRequests} />}
           {currentView === "Pengajuan Masuk" && <OperatorAjuanMasuk setConfirm={setConfirm} ajuanRequests={ajuanRequests} onUpdateAjuan={updateAjuanRequest} />}
           {currentView === "Surat Masuk" && <IncomingLetterForm role={role} setConfirm={setConfirm} onLocalDispositionCreated={(disposition) => {
             publishLocalNotification(["User"], {
@@ -1642,8 +1642,8 @@ function Dashboard({ role, setView, requests }) {
       </section>
       <section className="dashboardGrid">
         <article className="dashPanel requestsPanel">
-          <PanelHeader title="Ajuan Surat Terbaru" action="Lihat semua" onClick={() => setView("Ajuan Surat")} />
-          <div className="tableScroll" role="region" aria-label="Ajuan Surat Terbaru" tabIndex={0}>
+          <PanelHeader title="Pengajuan Surat Terbaru" action="Lihat semua" onClick={() => setView("Pengajuan Surat")} />
+          <div className="tableScroll" role="region" aria-label="Pengajuan Surat Terbaru" tabIndex={0}>
           <table className="dashboardTable recentRequestsTable">
             <colgroup>
               <col className="recordNumberColumn" /><col className="referenceColumn" />
@@ -1654,10 +1654,10 @@ function Dashboard({ role, setView, requests }) {
               {visibleRequests.slice(0, 5).map((item) => (
                 <tr key={item.nomor}>
                   <td>{localRecordNumber("letter_requests", item.nomor)}</td><td>{item.nomor}</td><td>{item.jenis}</td><td>{item.tanggal}</td><td><Status text={getAjuanDisplayStatus(item)} /></td>
-                  <td><button className="viewBtn" aria-label={`Lihat ajuan ${item.nomor}`} onClick={() => setView("Ajuan Surat")}><LineIcon name="eye" /></button></td>
+                  <td><button className="viewBtn" aria-label={`Lihat ajuan ${item.nomor}`} onClick={() => setView("Pengajuan Surat")}><LineIcon name="eye" /></button></td>
                 </tr>
               ))}
-              {visibleRequests.length === 0 && <tr><td colSpan={6}>Belum ada ajuan surat. Ajuan yang Anda buat akan muncul di sini.</td></tr>}
+              {visibleRequests.length === 0 && <tr><td colSpan={6}>Belum ada pengajuan surat. Ajuan yang Anda buat akan muncul di sini.</td></tr>}
             </tbody>
           </table>
           </div>
@@ -1670,7 +1670,7 @@ function Dashboard({ role, setView, requests }) {
               ["Disetujui / Selesai", summary.approved], ["Ditolak / Perlu Revisi", summary.rejected],
               ["Dibatalkan", summary.cancelled]
             ].map(([label, count]) => <p key={label}>{label}<strong>{count}</strong></p>)}
-            <button className="detailLink" onClick={() => setView("Ajuan Surat")}>Lihat semua ajuan ?</button>
+            <button className="detailLink" onClick={() => setView("Pengajuan Surat")}>Lihat semua ajuan ?</button>
           </div>
         </article>
       </section>
@@ -1686,7 +1686,7 @@ function buildOperatorNotices(ajuanRequests = [], outgoingLetters = []) {
     .map((item) => ({
       icon: "inbox",
       title: "Ajuan menunggu approval pimpinan",
-      body: `${item.nomor} - ${item.judul || item.jenis || "Ajuan surat"}`,
+      body: `${item.nomor} - ${item.judul || item.jenis || "Pengajuan surat"}`,
       time: "Baru diperbarui",
       tone: "orange",
       target: "Pengajuan Masuk"
@@ -1697,7 +1697,7 @@ function buildOperatorNotices(ajuanRequests = [], outgoingLetters = []) {
     .map((item) => ({
       icon: "clock",
       title: "Ajuan siap diberi nomor surat",
-      body: `${item.nomor} - ${item.judul || item.jenis || "Ajuan surat"}`,
+      body: `${item.nomor} - ${item.judul || item.jenis || "Pengajuan surat"}`,
       time: "Perlu proses",
       tone: "green",
       target: "Pengajuan Masuk"
@@ -1769,7 +1769,7 @@ function OperatorDashboard({ setView, ajuanRequests = [], outgoingLetters = [] }
 
       <section className="dashboardGrid">
         <article className="dashPanel">
-          <PanelHeader title="Monitoring Ajuan Surat" action="Lihat semua" onClick={() => setView("Pengajuan Masuk")} />
+          <PanelHeader title="Monitoring Pengajuan Surat" action="Lihat semua" onClick={() => setView("Pengajuan Masuk")} />
           <div className="dashboardTableScroll">
           <table className="dashboardTable operatorWorkTable">
             <thead><tr><th>Jenis</th><th>Pengajuan</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -2044,7 +2044,7 @@ function OperatorAjuanMasuk({ setConfirm, ajuanRequests, onUpdateAjuan }) {
       <header className="ajuanHeader ajuanMasukHero">
         <div>
           <h1>Pengajuan Masuk</h1>
-          <p>Pantau aktivitas ajuan surat dan input nomor surat setelah pimpinan menyetujui serta mengunggah surat bertanda tangan.</p>
+          <p>Pantau aktivitas pengajuan surat dan input nomor surat setelah pimpinan menyetujui serta mengunggah surat bertanda tangan.</p>
         </div>
       </header>
 
@@ -3048,7 +3048,7 @@ function AttachmentPreviewModal({ attachment, detail, onClose }) {
             <div className="attachmentPreviewSheet">
               <small>{getAttachmentExt(name).toUpperCase() || "PDF"}</small>
               <h4>{detail.judul || name}</h4>
-              <p>{detail.keterangan || "Lampiran ajuan surat siap diperiksa oleh operator."}</p>
+              <p>{detail.keterangan || "Lampiran pengajuan surat siap diperiksa oleh operator."}</p>
               <div className="docLines"><i /><i /><i /><i /></div>
               <span>Preview penuh tersedia untuk PDF dan gambar. File ini tetap bisa diunduh.</span>
             </div>
@@ -3080,7 +3080,7 @@ function getLetterPreviewValue(value, fallback = "-") {
 
 function LetterPreviewSheet({ detail, attachment }) {
   const [name, , meta] = attachment;
-  const subject = detail.judul || detail.perihal || detail.ringkasan || "Ajuan surat";
+  const subject = detail.judul || detail.perihal || detail.ringkasan || "Pengajuan surat";
   const recipient = detail.tujuan || detail.penerima || detail.pengirim || "Pihak terkait";
   const applicant = detail.pemohon || detail.dibuatOleh || detail.operator || "Operator";
   const body = detail.keterangan || detail.ringkasan || `Mohon persetujuan atas ${subject.toLowerCase()} sesuai dokumen yang diajukan.`;
@@ -4945,11 +4945,11 @@ function ArchiveHome({ ajuanRequests = [], outgoingLetters = [] }) {
   const [databaseArchives, setDatabaseArchives] = useState([]);
   const [archiveError, setArchiveError] = useState("");
   const baseArchiveRows = [
-    ["AJ/2025/05/00128", "Ajuan Surat", "Surat Izin Penelitian", "16 Mei 2025", "Otomatis", "Disetujui"],
+    ["AJ/2025/05/00128", "Pengajuan Surat", "Surat Izin Penelitian", "16 Mei 2025", "Otomatis", "Disetujui"],
     ["SM/109/V/2026", "Surat Masuk", "Permintaan data layanan", "15 Mei 2025", "Otomatis", "Selesai"],
     ["SK/2026/018", "Surat Keluar", "Pembaruan SOP arsip", "15 Mei 2025", "Otomatis", "Dikirim"],
     ["DSP/2026/020", "Disposisi", "Telaah dan laporkan", "14 Mei 2025", "Otomatis", "Selesai"],
-    ["AJ/2025/05/00124", "Ajuan Surat", "Surat Keterangan Aktif", "14 Mei 2025", "Otomatis", "Disetujui"]
+    ["AJ/2025/05/00124", "Pengajuan Surat", "Surat Keterangan Aktif", "14 Mei 2025", "Otomatis", "Disetujui"]
   ];
   const completedAjuanArchiveRows = getCompletedAjuanArchiveRows(ajuanRequests);
   const incomingArchiveRows = getIncomingLetterArchiveRows(incomingLetters);
@@ -4965,12 +4965,12 @@ function ArchiveHome({ ajuanRequests = [], outgoingLetters = [] }) {
   [...archiveRows].reverse().forEach((row) => localRecordNumber("archives", `${row[1]}:${row[0]}`));
   const archiveSummary = [
     ["Total Arsip", String(archiveRows.length), "Semua dokumen otomatis", "folder", "blue"],
-    ["Ajuan Surat", String(archiveRows.filter((row) => row[1] === "Ajuan Surat").length), "Otomatis setelah penomoran", "check", "green"],
+    ["Pengajuan Surat", String(archiveRows.filter((row) => row[1] === "Pengajuan Surat").length), "Otomatis setelah penomoran", "check", "green"],
     ["Surat Masuk", String(archiveRows.filter((row) => row[1] === "Surat Masuk").length), "Otomatis setelah nomor tersimpan", "mail", "purple"],
     ["Surat Keluar", String(archiveRows.filter((row) => row[1] === "Surat Keluar").length), "Otomatis setelah penomoran", "send", "orange"]
   ];
   const archiveFilterMap = {
-    "Ajuan Surat": "Ajuan Surat",
+    "Pengajuan Surat": "Pengajuan Surat",
     "Surat Masuk": "Surat Masuk",
     "Surat Keluar": "Surat Keluar"
   };
@@ -5014,7 +5014,7 @@ function ArchiveHome({ ajuanRequests = [], outgoingLetters = [] }) {
           }
           if (!active) return;
           setDatabaseArchives(items.map(item => {
-            const source = { letter_request: "Ajuan Surat", incoming_letter: "Surat Masuk", outgoing_letter: "Surat Keluar" }[item.sourceType];
+            const source = { letter_request: "Pengajuan Surat", incoming_letter: "Surat Masuk", outgoing_letter: "Surat Keluar" }[item.sourceType];
             databaseRecordNumbers.set(`archives:${source}:${item.letterNumber}`, item.number);
             const detail = { ...item.detail };
             if (item.attachment) { detail.suratFinalOperator = item.attachment; detail.lampiranFinal = [item.attachment]; }
@@ -5094,7 +5094,7 @@ function ArchiveHome({ ajuanRequests = [], outgoingLetters = [] }) {
         </div>
         <div className="archiveNotice">
           <LineIcon name="info" />
-          <span>Ajuan Surat, Surat Masuk, dan Surat Keluar otomatis masuk arsip setelah operator menyimpan <strong>nomor surat</strong>.</span>
+          <span>Pengajuan Surat, Surat Masuk, dan Surat Keluar otomatis masuk arsip setelah operator menyimpan <strong>nomor surat</strong>.</span>
         </div>
         <div className="tableScroll" role="region" aria-label="Daftar arsip" tabIndex={0}>
         <table id="archive-results" className="dashboardTable ajuanHistoryTable archiveTable numberedRecordsTable">
@@ -5174,7 +5174,7 @@ function getCompletedAjuanArchiveRows(ajuanRequests) {
     .filter((item) => getAjuanNomorSurat(item) !== "-")
     .map((item) => [
       getAjuanNomorSurat(item),
-      "Ajuan Surat",
+      "Pengajuan Surat",
       item.judul || item.keterangan || item.jenis || "-",
       getAjuanArchiveDate(item),
       "Otomatis",
@@ -5394,18 +5394,18 @@ function AjuanSuratHome({ setConfirm, onCreateAjuan, currentUserName, currentUse
     <section className="ajuanPage">
       <header className="ajuanHeader">
         <div>
-          <h1>{historyOnly ? "Riwayat Pengajuan" : "Ajuan Surat"}</h1>
+          <h1>{historyOnly ? "Riwayat Pengajuan Surat" : "Pengajuan Surat"}</h1>
           <p>{historyOnly ? "Lihat seluruh pengajuan surat dan pantau status prosesnya." : "Buat pengajuan surat baru dan pantau riwayat pengajuan"}</p>
         </div>
         {historyOnly ? (
           <button type="button" className="newAjuanBtn createAjuanBtn" onClick={closeAllHistory}>
             <LineIcon name="arrowLeft" />
-            Kembali ke Ajuan Surat
+            Kembali ke Pengajuan Surat
           </button>
         ) : (
           <button className="newAjuanBtn createAjuanBtn" onClick={() => openCreateAjuan()}>
             <span>+</span>
-            Buat Ajuan Baru
+            Buat Pengajuan Surat
           </button>
         )}
       </header>
@@ -5469,7 +5469,7 @@ function AjuanSuratHome({ setConfirm, onCreateAjuan, currentUserName, currentUse
 
       <article className="ajuanHistory userAjuanHistory">
         <div className="panelHeader">
-          <h3>{statusFilter ? `Riwayat Pengajuan - ${statusFilter}` : "Riwayat Pengajuan"}</h3>
+          <h3>{statusFilter ? `Riwayat Pengajuan Surat - ${statusFilter}` : "Riwayat Pengajuan Surat"}</h3>
           {!historyOnly && (
             <button type="button" onClick={openAllHistory}>Lihat semua <span aria-hidden="true">-&gt;</span></button>
           )}
@@ -5660,8 +5660,8 @@ function AjuanSuratDetail({ ajuan, onBack, onContinue, onCreateRetry, setConfirm
     <section className="incomingPage dispositionDetailPage ajuanDraftDetailPage">
       <header className="dispositionCreateHeader">
         <div>
-          <button type="button" className="backLink" onClick={onBack}><LineIcon name="arrowLeft" /> Kembali ke Riwayat Pengajuan</button>
-          <h1>Detail Ajuan Surat</h1>
+          <button type="button" className="backLink" onClick={onBack}><LineIcon name="arrowLeft" /> Kembali ke Riwayat Pengajuan Surat</button>
+          <h1>Detail Pengajuan Surat</h1>
           <p>Periksa data ajuan, lampiran, dan status proses sebelum melanjutkan.</p>
         </div>
         <Status text={detailStatus} />
@@ -5917,7 +5917,7 @@ function AjuanSuratCreate({ onCancel, setConfirm, onCreateAjuan, currentUserName
       {submitError && <p className="fieldError" role="alert">{submitError}</p>}
       <header className="dispositionCreateHeader">
         <div>
-          <h1>{isRevisionMode ? "Revisi Ajuan Surat" : "Buat Ajuan Surat"}</h1>
+          <h1>{isRevisionMode ? "Revisi Pengajuan Surat" : "Buat Pengajuan Surat"}</h1>
           <p>{isRevisionMode ? `Ajuan ${draft.sourceNomor} dikembalikan. User dapat mengisi keterangan revisi dan wajib upload dokumen terbaru untuk dikirim kembali ke pimpinan.` : "Pilih jenis surat, isi tujuan, judul, dan unggah dokumen. Keterangan dapat diisi bila diperlukan. Approval dilakukan pimpinan, lalu operator memberi nomor surat setelah surat ditandatangani."}</p>
         </div>
       </header>
@@ -6050,7 +6050,7 @@ function AjuanSuratCreate({ onCancel, setConfirm, onCreateAjuan, currentUserName
                 </div>
               )}
               <label>Keterangan
-                <textarea name="keterangan" rows={6} placeholder={isRevisionMode ? "Tuliskan keterangan revisi atau penjelasan perbaikan dokumen." : "Tuliskan kebutuhan, latar belakang, atau keterangan singkat ajuan surat."} defaultValue={isRevisionMode ? "" : draft?.keterangan || ""} />
+                <textarea name="keterangan" rows={6} placeholder={isRevisionMode ? "Tuliskan keterangan revisi atau penjelasan perbaikan dokumen." : "Tuliskan kebutuhan, latar belakang, atau keterangan singkat pengajuan surat."} defaultValue={isRevisionMode ? "" : draft?.keterangan || ""} />
               </label>
               <UploadDropzone label={<>Upload Dokumen Pendukung <span className="uploadRequiredMark">*</span></>} name="lampiran" accept=".pdf,application/pdf" formats="PDF. Maksimal 10 MB." />
               {savedDraftAttachment && (
@@ -6944,7 +6944,7 @@ function iconSymbol(icon) {
 function navIcon(item) {
   const icons = {
     Dashboard: "dashboard",
-    "Ajuan Surat": "send",
+    "Pengajuan Surat": "send",
     "Disposisi Masuk": "mail",
     "Tembusan Surat": "mail",
     "Konsep Surat": "doc",
@@ -7214,7 +7214,7 @@ function getAuditTrailDetail(row) {
       device: "Edge 124 / Windows",
       result: "Berhasil",
       target: "AJ-2026-0007",
-      description: "User mengirim ajuan surat tugas sehingga masuk antrean verifikasi operator.",
+      description: "User mengirim pengajuan surat tugas sehingga masuk antrean verifikasi operator.",
       payload: ["Status lama: Draft", "Status baru: Ajuan Baru", "Lampiran tervalidasi"]
     },
     "09:55 WIB-Admin Sistem": {
@@ -7288,7 +7288,7 @@ function ModuleView({
     });
     return [...byNumber.values()];
   }, [view]);
-  const sourceRows = view === "Pengguna" ? userRows : view === "Audit Trail" ? (auditRows || []) : view === "Surat Keluar" ? outgoingRows : view === "Disposisi" ? storedDispositionRows : (rows[view] || rows["Ajuan Surat"]);
+  const sourceRows = view === "Pengguna" ? userRows : view === "Audit Trail" ? (auditRows || []) : view === "Surat Keluar" ? outgoingRows : view === "Disposisi" ? storedDispositionRows : (rows[view] || rows["Pengajuan Surat"]);
   const dispositionFolders = useMemo(() => {
     if (view !== "Disposisi") return [];
     const counts = sourceRows.reduce((acc, row) => {
@@ -7936,7 +7936,7 @@ function AdminUserCreate({ onCancel, onCreateUser, initialData }) {
             ["Administrator", "Mengelola pengguna, audit trail, backup, dan konfigurasi."],
             ["Operator", "Registrasi surat, proses ajuan, dan pengelolaan surat keluar."],
             ["Pimpinan", "Review surat, approval, disposisi, dan monitoring tindak lanjut."],
-            ["User", "Ajuan surat, menerima disposisi, dan akses arsip sesuai izin."]
+            ["User", "Pengajuan surat, menerima disposisi, dan akses arsip sesuai izin."]
           ].map(([title, body]) => (
             <p key={title}><strong>{title}</strong><small>{body}</small></p>
           ))}
@@ -9591,7 +9591,7 @@ function getPimpinanApprovalAjuanRequests(ajuanRequests) {
 
   if (!isDummyToken()) return forwardedRequests;
 
-  const demoRequests = rows["Ajuan Surat"]
+  const demoRequests = rows["Pengajuan Surat"]
     .filter((row) => row[4] === "Menunggu Approval")
     .map(([nomor, jenis, perihal, pemohon, status]) => ({
       nomor,
@@ -9706,7 +9706,7 @@ function AjuanApprovalProcess({ detail, onBack, setConfirm, onUpdateAjuan }) {
     <section className="requestDetailPage">
       <header className="requestDetailTop">
         <button type="button" className="backLink" onClick={onBack}><LineIcon name="arrowLeft" /> Kembali ke Approval</button>
-        <h1>Approval Ajuan Surat</h1>
+        <h1>Approval Pengajuan Surat</h1>
         <div className="requestMeta">
           <Status text={detail.status} />
           <span />
@@ -9872,13 +9872,13 @@ function buildReportData(filters) {
   const sourceRows = {
     "Surat Masuk": rows["Surat Masuk"].map(([agenda, nomor, pengirim, perihal, status]) => [agenda, nomor, pengirim, perihal, status]),
     "Surat Keluar": rows["Surat Keluar"].map(([nomor, jenis, tujuan, perihal, status]) => [nomor, jenis, tujuan, perihal, status]),
-    "Ajuan Surat": rows["Ajuan Surat"].map(([nomor, jenis, perihal, pengaju, status]) => [nomor, jenis, pengaju, perihal, status]),
+    "Pengajuan Surat": rows["Pengajuan Surat"].map(([nomor, jenis, perihal, pengaju, status]) => [nomor, jenis, pengaju, perihal, status]),
     Disposisi: rows.Disposisi.map(([id, nomor, tujuan, instruksi, status]) => [id, nomor, tujuan, instruksi, status])
   };
   const heads = {
     "Surat Masuk": ["Agenda", "Nomor Surat", "Pengirim", "Perihal", "Status"],
     "Surat Keluar": ["Nomor Surat", "Jenis", "Tujuan", "Perihal", "Status"],
-    "Ajuan Surat": ["Nomor Ajuan", "Jenis", "Pengaju", "Perihal", "Status"],
+    "Pengajuan Surat": ["Nomor Ajuan", "Jenis", "Pengaju", "Perihal", "Status"],
     Disposisi: ["Kode Disposisi", "Nomor Surat", "Tujuan", "Instruksi", "Status"]
   };
   const selectedRows = sourceRows[filters.type] || sourceRows["Surat Masuk"];
@@ -9924,7 +9924,7 @@ function Reports({ setConfirm }) {
       <div className="formGrid">
         <label>Periode Mulai<input type="date" value={filters.start} onChange={updateFilter("start")} /></label>
         <label>Periode Selesai<input type="date" value={filters.end} onChange={updateFilter("end")} /></label>
-        <label>Jenis Laporan<select value={filters.type} onChange={updateFilter("type")}><option>Surat Masuk</option><option>Surat Keluar</option><option>Ajuan Surat</option><option>Disposisi</option></select></label>
+        <label>Jenis Laporan<select value={filters.type} onChange={updateFilter("type")}><option>Surat Masuk</option><option>Surat Keluar</option><option>Pengajuan Surat</option><option>Disposisi</option></select></label>
         <label>Status<select value={filters.status} onChange={updateFilter("status")}><option>Semua Status</option><option>Diproses</option><option>Diteruskan</option><option>Menunggu Approval</option><option>Disetujui</option><option>Dikirim</option><option>Selesai</option><option>Ditolak</option></select></label>
       </div>
       <div className="statsGrid compact"><article className="statCard"><span>Total Dokumen</span><strong>{total}</strong></article><article className="statCard"><span>Selesai</span><strong>{completed}</strong></article><article className="statCard"><span>Diproses</span><strong>{inProgress}</strong></article><article className="statCard"><span>Ditolak</span><strong>{rejected}</strong></article></div>
@@ -10174,7 +10174,7 @@ function resolveNotificationView(sourceType, role) {
   if (sourceType === "letter_requests") {
     if (role === "Operator") return "Pengajuan Masuk";
     if (role === "Pimpinan") return "Approval";
-    return "Ajuan Surat";
+    return "Pengajuan Surat";
   }
   if (sourceType === "outgoing_letters") return role === "Pimpinan" ? "Approval" : "Surat Keluar";
   return "Dashboard";

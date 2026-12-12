@@ -96,7 +96,7 @@ User memiliki akses untuk:
 
 1. Login ke sistem.
 2. Mengajukan surat.
-3. Mengisi form ajuan surat.
+3. Mengisi form pengajuan surat.
 4. Upload dokumen surat.
 5. Mengirim konsep surat.
 6. Preview konsep naskah.
@@ -197,7 +197,7 @@ Dashboard menampilkan ringkasan informasi sesuai role pengguna.
 
 1. Ringkasan jumlah surat masuk.
 2. Ringkasan jumlah surat keluar.
-3. Ringkasan jumlah ajuan surat.
+3. Ringkasan jumlah pengajuan surat.
 4. Ringkasan jumlah disposisi.
 5. Statistik status surat: diproses, disetujui, ditolak, selesai.
 6. Informasi notifikasi terbaru.
@@ -207,7 +207,7 @@ Dashboard menampilkan ringkasan informasi sesuai role pengguna.
 
 #### User
 
-1. Total ajuan surat.
+1. Total pengajuan surat.
 2. Ajuan diproses.
 3. Ajuan disetujui.
 4. Ajuan ditolak.
@@ -254,7 +254,7 @@ Modul ini digunakan oleh user untuk mengajukan surat secara digital.
 
 ### Fitur
 
-1. Form tambah ajuan surat.
+1. Form tambah pengajuan surat.
 2. Input nomor ajuan otomatis atau manual sesuai konfigurasi.
 3. Input jenis surat.
 4. Input perihal surat.
@@ -266,7 +266,7 @@ Modul ini digunakan oleh user untuk mengajukan surat secara digital.
 10. Lihat status ajuan.
 11. Riwayat pengajuan.
 
-### Field Form Ajuan Surat
+### Field Form Pengajuan Surat
 
 | Field | Tipe | Wajib | Keterangan |
 |---|---|---|---|
@@ -291,7 +291,7 @@ Modul ini digunakan oleh user untuk mengajukan surat secara digital.
 
 ### Acceptance Criteria
 
-1. User dapat membuat ajuan surat.
+1. User dapat membuat Pengajuan surat.
 2. User dapat mengupload dokumen pendukung.
 3. User dapat melakukan preview konsep naskah.
 4. User dapat mengirim konsep surat.
@@ -496,7 +496,7 @@ Modul ini menyimpan seluruh surat dan dokumen secara digital.
 
 1. Arsip surat masuk.
 2. Arsip surat keluar.
-3. Arsip ajuan surat.
+3. Arsip pengajuan surat.
 4. Arsip disposisi.
 5. Pencarian berdasarkan kata kunci.
 6. Filter berdasarkan tanggal.
@@ -522,7 +522,7 @@ Modul ini memberikan pemberitahuan kepada pengguna terkait aktivitas penting dal
 
 ### Jenis Notifikasi
 
-1. Notifikasi ajuan surat baru.
+1. Notifikasi pengajuan surat baru.
 2. Notifikasi surat diteruskan ke pimpinan.
 3. Notifikasi disposisi baru.
 4. Notifikasi tindak lanjut disposisi.
@@ -549,7 +549,7 @@ Modul ini digunakan untuk menghasilkan laporan administrasi persuratan.
 
 1. Laporan surat masuk.
 2. Laporan surat keluar.
-3. Laporan ajuan surat.
+3. Laporan pengajuan surat.
 4. Laporan disposisi.
 5. Laporan tindak lanjut disposisi.
 6. Laporan berdasarkan periode tanggal.
@@ -675,11 +675,11 @@ Modul ini mencatat seluruh aktivitas penting pengguna di dalam sistem.
 14. Pimpinan memantau tindak lanjut.
 15. Surat masuk masuk ke arsip digital.
 
-## 7.2 Alur Ajuan Surat oleh User
+## 7.2 Alur Pengajuan Surat oleh User
 
 1. User login.
-2. User memilih menu Ajuan Surat.
-3. User mengisi form ajuan surat.
+2. User memilih menu Pengajuan Surat.
+3. User mengisi form pengajuan surat.
 4. User mengupload dokumen pendukung jika ada.
 5. User melakukan preview konsep naskah.
 6. User mengirim konsep surat.
@@ -725,7 +725,7 @@ Modul ini mencatat seluruh aktivitas penting pengguna di dalam sistem.
 |---|---:|---:|---:|---:|---:|
 | Login | Ya | Ya | Ya | Ya | Ya |
 | Dashboard | Ya | Ya | Ya | Ya | Ya |
-| Ajuan Surat | Ya | Lihat/Proses | Approval | Tidak | Tidak |
+| Pengajuan Surat | Ya | Lihat/Proses | Approval | Tidak | Tidak |
 | Kirim Konsep Surat | Ya | Proses | Approval | Tidak | Tidak |
 | Preview Konsep Naskah | Ya | Ya | Ya | Tidak | Tidak |
 | Registrasi Surat Masuk | Tidak | Ya | Lihat | Tidak | Tidak |
@@ -1064,7 +1064,7 @@ Sistem minimal mendukung:
 
 ## 14. Status dan State Machine
 
-## 14.1 Status Ajuan Surat
+## 14.1 Status Pengajuan Surat
 
 ```text
 Draft -> Dikirim -> Diproses Operator -> Menunggu Approval -> Disetujui -> Selesai
